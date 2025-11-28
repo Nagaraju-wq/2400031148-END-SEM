@@ -1,0 +1,145 @@
+import React, { useReducer } from 'react';
+
+// --- 1. Initial State ---
+const initialStudents = [
+  { id: 101, name: 'Alice Smith', isPresent: false },
+  { id: 102, name: 'Bob Johnson', isPresent: false },
+  { id: 103, name: 'Charlie Brown', isPresent: false },
+  { id: 104, name: 'Diana Prince', isPresent: false },
+];
+
+// --- 2. Reducer Function ---
+function studentReducer(state, action) {
+  switch (action.type) {
+    case 'MARK_PRESENT':
+    case 'MARK_ABSENT':
+      // Map over the state and update the student whose ID matches the payload
+      return state.map(student => {
+        if (student.id === action.payload) {
+          return {
+            ...student,
+            // Set isPresent based on the action type
+            isPresent: action.type === 'MARK_PRESENT'
+          };
+        }
+        return student;
+      });
+
+    case 'RESET':
+      // Reset all students to 'Absent' (isPresent: false)
+      return state.map(student => ({
+        ...student,
+        isPresent: false
+      }));
+
+    default:
+      // Return current state for unknown actions
+      return state;
+  }
+}
+
+// --- 3. React Component (HTML/JSX Output) ---
+function AttendanceTracker() {
+  // Initialize state and dispatch function using useReducer
+  const [students, dispatch] = useReducer(studentReducer, initialStudents);
+
+  // Function to dispatch MARK_PRESENT or MARK_ABSENT actions
+  const handleMark = (id, type) => {
+    dispatch({ type: type, payload: id });
+  };
+
+  // Inline styles for clarity and table presentation
+  const tableStyle = {
+    width: '80%',
+    borderCollapse: 'collapse',
+    margin: '20px auto',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+  };
+
+  const headerCellStyle = {
+    padding: '12px',
+    backgroundColor: '#f4f4f4',
+    borderBottom: '2px solid #ddd',
+    textAlign: 'left'
+  };
+
+  const dataCellStyle = {
+    padding: '12px',
+    borderBottom: '1px solid #eee',
+    textAlign: 'left'
+  };
+
+  const buttonStyle = {
+    padding: '8px 12px',
+    margin: '0 5px',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontWeight: 'bold'
+  };
+
+  const presentButtonStyle = { ...buttonStyle, backgroundColor: '#4CAF50', color: 'white' };
+  const absentButtonStyle = { ...buttonStyle, backgroundColor: '#f44336', color: 'white' };
+  const resetButtonStyle = { ...buttonStyle, backgroundColor: '#ff9800', color: 'white', marginTop: '20px', padding: '10px 20px' };
+
+
+  return (
+    <div style={{ textAlign: 'center', fontFamily: 'Arial, sans-serif' }}>
+      <h1>📝 Student Attendance Tracker (using useReducer)</h1>
+      <p>Click the buttons to mark attendance for each student.</p>
+
+      {/* Display the final attendance list in a table format. */}
+      <table style={tableStyle}>
+        <thead>
+          <tr>
+            <th style={headerCellStyle}>ID</th>
+            <th style={headerCellStyle}>Student Name</th>
+            <th style={headerCellStyle}>Attendance Status</th>
+            <th style={{ ...headerCellStyle, textAlign: 'center' }}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map(student => (
+            <tr key={student.id}>
+              <td style={dataCellStyle}>{student.id}</td>
+              <td style={dataCellStyle}>{student.name}</td>
+              <td style={{
+                ...dataCellStyle,
+                fontWeight: 'bold',
+                color: student.isPresent ? '#4CAF50' : '#f44336' // Green for Present, Red for Absent
+              }}>
+                {student.isPresent ? '✅ Present' : '❌ Absent'}
+              </td>
+              <td style={{ ...dataCellStyle, textAlign: 'center' }}>
+                <button
+                  onClick={() => handleMark(student.id, 'MARK_PRESENT')}
+                  disabled={student.isPresent} // Disable if already Present
+                  style={presentButtonStyle}
+                >
+                  MARK_PRESENT
+                </button>
+                <button
+                  onClick={() => handleMark(student.id, 'MARK_ABSENT')}
+                  disabled={!student.isPresent} // Disable if already Absent
+                  style={absentButtonStyle}
+                >
+                  MARK_ABSENT
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* RESET Button */}
+      <button
+        onClick={() => dispatch({ type: 'RESET' })}
+        style={resetButtonStyle}
+      >
+        RESET
+      </button>
+    </div>
+  );
+}
+
+export default AttendanceTracker;
